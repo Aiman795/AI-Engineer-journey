@@ -1,12 +1,12 @@
-# with open ('test.txt','r') as f:
-#     size=10
-#     text=f.read(size)
-#     while len(text)>0:
-#         print(text)
-#         text=f.read(size)
+with open ('test.txt','r') as f:
+    size=10
+    text=f.read(size)
+    while len(text)>0:
+        print(text)
+        text=f.read(size)
 
-# with open('text2.txt','w') as a:
-#     a.write("hello")
+with open('text2.txt','w') as a:
+    a.write("hello")
 
 try:
     with open ('pic.jpeg','rb') as rf:

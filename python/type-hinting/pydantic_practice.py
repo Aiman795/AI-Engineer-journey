@@ -1,10 +1,10 @@
-from pydantic import BaseModel, ValidationError
+# from pydantic import BaseModel, ValidationError
 
 
 # --- Part 1: a basic model ---
-class User(BaseModel):
-    name: str
-    age: int
+# class User(BaseModel):
+#     name: str
+#     age: int
 
 
 # u = User(name="Aiman", age=23)
@@ -54,21 +54,21 @@ class User(BaseModel):
 
 
 # # --- Part 5: nested models ---
-class Address(BaseModel):
-    city: str
-    country: str
+# class Address(BaseModel):
+#     city: str
+#     country: str
 
 
-class Employee(BaseModel):
-    name: str
-    address: Address
-    skills: list[str]
+# class Employee(BaseModel):
+#     name: str
+#     address: Address
+#     skills: list[str]
 
 
-emp = Employee(
-    name="Hamza",
-    # address={"city": "Islamabad", "country": "Pakistan"},   # a dict becomes an Address
-    skills=["Python", "FastAPI"],
-)
-print(emp.address.city) 
+# emp = Employee(
+#     name="Hamza",
+#     address={"city": "Islamabad", "country": "Pakistan"},   # a dict becomes an Address
+#     skills=["Python", "FastAPI"],
+# )
+# print(emp.address.city) 
 # output: Islamabad
