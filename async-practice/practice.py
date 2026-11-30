@@ -2,6 +2,7 @@ import asyncio
 import time
 import httpx
 import requests
+
 #coroutines
 # async def work(name,seconds):
 #     print("start",name)
@@ -54,29 +55,47 @@ import requests
 # asyncio.run(main())
 
 #t6
-async def get_post(client, post_id):
-    r = await client.get(f"https://jsonplaceholder.typicode.com/posts/{post_id}")
-    r.raise_for_status()
-    return r.json()["title"]
+# async def get_post(client, post_id):
+#     r = await client.get(f"https://jsonplaceholder.typicode.com/posts/{post_id}")
+#     r.raise_for_status()
+#     return r.json()["title"]
 
-async def main():
-    start = time.perf_counter()
-    async with httpx.AsyncClient(timeout=10) as client:
-        coros = [get_post(client, i) for i in range(1, 21)]
-        titles = await asyncio.gather(*coros)
-    print(len(titles))
-    print(titles[:3])
-    print(f"total: {time.perf_counter() - start:.2f}s")
+# async def main():
+#     start = time.perf_counter()
+#     async with httpx.AsyncClient(timeout=10) as client:
+#         coros = [get_post(client, i) for i in range(1, 21)]
+#         titles = await asyncio.gather(*coros)
+#     print(len(titles))
+#     print(titles[:3])
+#     print(f"total: {time.perf_counter() - start:.2f}s")
 
-asyncio.run(main())
+# asyncio.run(main())
 
 
 #t7
-start = time.perf_counter()
-titles = []
-for i in range(1, 21):
-    r = requests.get(f"https://jsonplaceholder.typicode.com/posts/{i}", timeout=10)
-    r.raise_for_status()
-    titles.append(r.json()["title"])
-print(len(titles))
-print(f"total: {time.perf_counter() - start:.2f}s")
+# start = time.perf_counter()
+# titles = []
+# with requests.Session() as s:
+#     for i in range(1, 21):
+#         r = s.get(f"https://jsonplaceholder.typicode.com/posts/{i}", timeout=10)
+#         titles.append(r.json()["title"])
+# print(len(titles))
+# print(f"total: {time.perf_counter() - start:.2f}s")
+
+#t8 the semaphore: limiting how many requests run at the same time
+async def get_post(client, sem, post_id):
+    async with sem:
+        r = await client.get(f"https://jsonplaceholder.typicode.com/posts/{post_id}")
+        r.raise_for_status()
+        return r.json()["title"]
+
+async def main():
+    start = time.perf_counter()
+    sem = asyncio.Semaphore(50)      # created inside main
+    async with httpx.AsyncClient(timeout=10) as client:
+        coros = [get_post(client, sem, i) for i in range(1, 101)]
+        titles = await asyncio.gather(*coros)
+    print(len(titles))
+    print(f"total: {time.perf_counter() - start:.2f}s")
+
+asyncio.run(main())
