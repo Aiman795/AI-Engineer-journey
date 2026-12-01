@@ -75,14 +75,16 @@ import requests
 # print(json.dumps(r.json(), indent=2))
 
 #t10
-def fetch_json(url: str, params: dict | None = None) -> dict:
-    try:
-        r = requests.get("https://httpbin.org/delay/5", timeout=2)
-        print(r.status_code)
-        print(r.elapsed)
-    except requests.exceptions.Timeout:
-        print("The server took too long")
-fetch_json()
+# def fetch_json(url: str, params: dict | None = None) -> dict:
+#     try:
+#         r = requests.get("https://httpbin.org/delay/5", timeout=2)
+#         print(r.status_code)
+#         print(r.elapsed)
+#     except requests.exceptions.Timeout:
+#         print("The server took too long")
+# fetch_json()
+
+
 #image download
 # i=requests.get("https://imgs.xkcd.com/comics/python.png")
 # with open("comic.png","wb") as f:
