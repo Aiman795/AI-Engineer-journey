@@ -1,15 +1,16 @@
 from typing import Annotated
-from fastapi import APIRouter, HTTPException, Query,Depends
+from fastapi import APIRouter,Depends,BackgroundTasks
 from schemas import Book, BookCreate
 from storage import add_book, books
 from dependencies import get_existing_book,get_books,pagination
-
+from task import write_notification
 router = APIRouter(prefix="/books", tags=["books"])
 
-
 @router.post("", response_model=Book, status_code=201)
-def create_book(book_created: BookCreate):
-    return add_book(book_created)
+def create_book(book_created: BookCreate, background_tasks: BackgroundTasks):
+    book = add_book(book_created)
+    background_tasks.add_task(write_notification, book.title)
+    return book
 
 
 @router.get("/{book_id}", response_model=Book)
@@ -43,3 +44,4 @@ def list_books(
     if author is not None:
         result = [b for b in result if b.author.lower() == author.lower()]
     return result[page["skip"] : page["skip"] + page["limit"]]
+

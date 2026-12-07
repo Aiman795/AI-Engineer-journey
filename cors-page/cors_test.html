@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CORS test</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    button { margin-right: .5rem; padding: .5rem 1rem; }
+    pre { background: #f2f2f2; color: #222; padding: 1rem; overflow-x: auto; white-space: pre-wrap; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>CORS test</h1>
+  <p>This page calls the API at <code id="api-url"></code>.<br>
+     Page origin: <code id="page-origin"></code></p>
+
+  <button id="list-btn">GET /books</button>
+  <button id="create-btn">POST /books</button>
+
+  <p id="status"></p>
+  <pre id="output">Click a button.</pre>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    document.getElementById("api-url").textContent = API;
+    document.getElementById("page-origin").textContent = window.location.origin;
+
+    const statusEl = document.getElementById("status");
+    const outputEl = document.getElementById("output");
+
+    async function call(path, options) {
+      statusEl.textContent = "";
+      statusEl.className = "";
+      outputEl.textContent = "Loading...";
+      try {
+        const response = await fetch(API + path, options);
+        const data = await response.json();
+        statusEl.textContent = "Status: " + response.status;
+        outputEl.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        // A CORS block ends up here: the browser hides the response from the page.
+        statusEl.textContent = "Request failed (see the browser console for the CORS message)";
+        statusEl.className = "error";
+        outputEl.textContent = String(err);
+      }
+    }
+
+    document.getElementById("list-btn").addEventListener("click", () => {
+      call("/books");
+    });
+
+    document.getElementById("create-btn").addEventListener("click", () => {
+      call("/books", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "CORS test book", author: "Test", year: 2020 }),
+      });
+    });
+  </script>
+</body>
+</html>
